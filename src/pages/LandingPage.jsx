@@ -7,6 +7,7 @@ import {
   Gamepad2,
   MousePointerClick,
   Sparkles,
+  Swords,
   Target,
   Trophy,
   Users,
@@ -67,6 +68,15 @@ export default function LandingPage() {
         </Suspense>
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
+          <motion.img
+            src="/logo.png"
+            alt="WordHunt 3D"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+            className="mx-auto mb-4 h-28 w-auto object-contain drop-shadow-[0_12px_28px_rgba(124,92,252,0.35)] sm:h-36 lg:h-40"
+          />
+
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -120,6 +130,15 @@ export default function LandingPage() {
             >
               <Users className="h-5 w-5 text-[#39D5C8]" />
               Play Together
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('versus')}
+              data-testid="landing-versus-btn"
+              className="btn-secondary w-full border-[#FB7185]/45 px-7 py-3.5 text-base text-[#FFE4E6] hover:border-[#FB7185] sm:w-auto"
+            >
+              <Swords className="h-5 w-5 text-[#FB7185]" />
+              1v1 Versus
             </button>
             <button
               type="button"

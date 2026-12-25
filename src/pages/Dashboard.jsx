@@ -11,6 +11,7 @@ import {
   PawPrint,
   Shuffle,
   Sparkles,
+  Swords,
   Trees,
   Trophy,
   Users,
@@ -89,6 +90,15 @@ export default function Dashboard() {
             >
               <Users className="h-4 w-4 text-[#39D5C8]" />
               Play Together
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('versus')}
+              data-testid="dashboard-versus-btn"
+              className="btn-secondary border-[#FB7185]/45 px-5 py-3 text-sm text-[#FFE4E6] hover:border-[#FB7185]"
+            >
+              <Swords className="h-4 w-4 text-[#FB7185]" />
+              1v1 Versus
             </button>
             <button
               type="button"

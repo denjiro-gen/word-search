@@ -5,6 +5,7 @@ import {
   Home,
   LayoutDashboard,
   Menu,
+  Swords,
   User,
   Users,
   Volume2,
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { id: 'landing', label: 'Home', icon: Home },
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'coop', label: 'Play Together', icon: Users },
+  { id: 'versus', label: '1v1 Versus', icon: Swords },
   { id: 'stats', label: 'Statistics', icon: BarChart3 },
   { id: 'profile', label: 'Profile', icon: User },
 ];
@@ -44,9 +46,11 @@ export default function Navbar() {
           className="flex items-center gap-2.5 text-left transition-transform hover:scale-[1.01]"
           aria-label="Go to WordHunt 3D home"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#7C5CFC] to-[#39D5C8] font-display text-base font-extrabold text-white shadow-accent">
-            W
-          </span>
+          <img
+            src="/logo.png"
+            alt="WordHunt 3D logo"
+            className="h-10 w-10 rounded-xl object-contain drop-shadow"
+          />
           <div className="leading-tight">
             <span className="block font-display text-base font-bold tracking-tight text-white">
               WordHunt <span className="text-[#39D5C8]">3D</span>

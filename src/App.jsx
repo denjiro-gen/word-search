@@ -1,13 +1,15 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
 import { useGameStore } from './store/gameStore.js';
 import LandingPage from './pages/LandingPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import GamePage from './pages/GamePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import { parseVersusInviteParams } from './engine/versusEngine.js';
 
 const StatisticsPage = lazy(() => import('./pages/StatisticsPage.jsx'));
 const CoopPage = lazy(() => import('./pages/CoopPage.jsx'));
+const VersusPage = lazy(() => import('./pages/VersusPage.jsx'));
 
 function PageLoader() {
   return (
@@ -22,6 +24,17 @@ function PageLoader() {
 
 export default function App() {
   const activePage = useGameStore((s) => s.activePage);
+  const navigate = useGameStore((s) => s.navigate);
+  const [inviteCode, setInviteCode] = useState('');
+
+  // Support direct 1v1 invitation links (?mode=versus&code=XXXXXX)
+  useEffect(() => {
+    const parsed = parseVersusInviteParams();
+    if (parsed.isVersus) {
+      if (parsed.code) setInviteCode(parsed.code);
+      navigate('versus');
+    }
+  }, [navigate]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -33,6 +46,11 @@ export default function App() {
         {activePage === 'coop' && (
           <Suspense fallback={<PageLoader />}>
             <CoopPage />
+          </Suspense>
+        )}
+        {activePage === 'versus' && (
+          <Suspense fallback={<PageLoader />}>
+            <VersusPage initialInviteCode={inviteCode} />
           </Suspense>
         )}
         {activePage === 'stats' && (
