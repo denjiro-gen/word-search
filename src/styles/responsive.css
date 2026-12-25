@@ -1,0 +1,52 @@
+/* Responsive utilities & safe-area spacing for 360px -> 1920px viewports */
+
+.safe-area-pad {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.game-layout-container {
+  width: 100%;
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.game-board-column {
+  width: 100%;
+  max-width: min(100%, 640px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 480px) {
+  .word-grid-shell {
+    padding: 0.35rem;
+    border-radius: 1rem;
+  }
+
+  .game-cell {
+    border-radius: 0.32rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .game-play-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.72fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .game-board-column {
+    max-width: 680px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .game-board-column {
+    max-width: 720px;
+  }
+}

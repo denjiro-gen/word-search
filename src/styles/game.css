@@ -1,0 +1,158 @@
+/* Specialized Word Search Grid & Cell Styles */
+
+.word-grid-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 1.25rem;
+  background: linear-gradient(155deg, rgba(22, 33, 53, 0.96), rgba(13, 20, 36, 0.98));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    0 20px 50px -20px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  padding: clamp(0.45rem, 1.8vw, 0.9rem);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.word-grid-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: var(--grid-gap, 4px);
+  z-index: 2;
+}
+
+.word-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(0.32rem, 1vw, 0.65rem);
+  font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  color: #e2e8f0;
+  background: rgba(30, 44, 71, 0.56);
+  border: 1px solid rgba(148, 163, 184, 0.09);
+  box-shadow: inset 0 -2px 0 rgba(5, 10, 22, 0.35);
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-cell:hover {
+  background: rgba(45, 63, 98, 0.85);
+  border-color: rgba(124, 92, 252, 0.45);
+  color: #ffffff;
+}
+
+.game-cell--selecting {
+  background: rgba(124, 92, 252, 0.82) !important;
+  border-color: #c4b5fd !important;
+  color: #ffffff !important;
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px rgba(124, 92, 252, 0.35), 0 6px 16px -4px rgba(124, 92, 252, 0.6);
+  z-index: 5;
+}
+
+.game-cell--partner-selecting {
+  background: rgba(57, 213, 200, 0.28) !important;
+  border: 2px dashed rgba(57, 213, 200, 0.9) !important;
+  color: #ecfeff !important;
+  z-index: 4;
+}
+
+.game-cell--found {
+  font-weight: 800;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.game-cell--hint {
+  border-color: #ffd166 !important;
+  background: rgba(255, 209, 102, 0.28) !important;
+  color: #fffbeb !important;
+  animation: hintPulse 1.3s ease-in-out infinite;
+  z-index: 4;
+}
+
+@keyframes hintPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.55);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(255, 209, 102, 0);
+  }
+}
+
+.game-cell--invalid-flash {
+  animation: invalidShake 0.35s ease;
+}
+
+@keyframes invalidShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.game-grid-wrap--error {
+  animation: gridErrorFlash 0.35s ease;
+}
+
+@keyframes gridErrorFlash {
+  0%,
+  100% {
+    border-color: rgba(148, 163, 184, 0.16);
+  }
+  50% {
+    border-color: rgba(251, 113, 133, 0.75);
+    box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.2), 0 20px 50px -20px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.word-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.word-chip--found {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.word-chip--hinted {
+  border-color: rgba(255, 209, 102, 0.55);
+  background: rgba(255, 209, 102, 0.1);
+}
