@@ -3,12 +3,16 @@ import { motion } from 'framer-motion';
 import { LayoutDashboard, RotateCcw, Sparkles, Trophy } from 'lucide-react';
 import { formatNumber, formatTime } from '../utils/helpers.js';
 import { getDifficultyConfig } from '../data/difficulties.js';
+import { useGameStore } from '../store/gameStore.js';
+import { getShopItemById } from '../data/shopCatalog.js';
 
 const CelebrationThree = lazy(() => import('./CelebrationThree.jsx'));
 
 export default function CompletionModal({ summary, reducedMotion, onPlayAgain, onDashboard }) {
   const diffCfg = getDifficultyConfig(summary.difficulty);
   const { bonusBreakdown } = summary;
+  const equippedVictoryId = useGameStore((s) => s.gamification.equippedVictoryEffect);
+  const victoryItem = getShopItemById(equippedVictoryId);
 
   return (
     <motion.div
@@ -27,7 +31,11 @@ export default function CompletionModal({ summary, reducedMotion, onPlayAgain, o
         className="card-surface relative w-full max-w-lg overflow-hidden rounded-3xl p-6 text-center sm:p-8"
       >
         <Suspense fallback={null}>
-          <CelebrationThree reducedMotion={reducedMotion} />
+          <CelebrationThree
+            reducedMotion={reducedMotion}
+            palette={victoryItem?.palette}
+            shape={victoryItem?.shape}
+          />
         </Suspense>
 
         <div className="relative z-10">

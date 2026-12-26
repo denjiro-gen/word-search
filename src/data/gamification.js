@@ -81,46 +81,15 @@ export const ACHIEVEMENTS_CATALOG = [
   { id: 'streak-30', title: 'Month of Mastery', description: 'Maintain a 30-day consecutive play streak.', tier: 'legendary', category: 'streak', icon: 'Star', metric: 'bestDailyStreak', target: 30, xpReward: 1500, coinReward: 1000 },
 ];
 
-export const SHOP_ITEMS = [
-  // AVATARS
-  { id: 'avatar-default', type: 'avatar', name: 'Explorer Badge', emoji: '🧭', price: 0, description: 'Classic WordHunt 3D starter avatar.', color: '#7C5CFC' },
-  { id: 'avatar-fox', type: 'avatar', name: 'Clever Fox', emoji: '🦊', price: 120, description: 'Sharp eyes for sneaky diagonals.', color: '#F97316' },
-  { id: 'avatar-owl', type: 'avatar', name: 'Night Owl', emoji: '🦉', price: 180, description: 'Wisdom for late-night word hunts.', color: '#60A5FA' },
-  { id: 'avatar-dragon', type: 'avatar', name: 'Lexicon Dragon', emoji: '🐉', price: 420, description: 'Fierce protector of hidden letters.', color: '#34D399' },
-  { id: 'avatar-astronaut', type: 'avatar', name: 'Star Voyager', emoji: '🧑‍🚀', price: 550, description: 'Exploring 1M miles across the grid.', color: '#39D5C8' },
-  { id: 'avatar-crown', type: 'avatar', name: 'Royal Monarch', emoji: '👑', price: 900, description: 'Reserved for true puzzle royalty.', color: '#FFD166' },
-
-  // BOARD THEMES (apply accent / tile styling to the word search grid)
-  { id: 'theme-midnight', type: 'theme', name: 'Midnight Violet', price: 0, description: 'Default crisp dark-slate WordHunt look.', preview: ['#0B1020', '#7C5CFC', '#39D5C8'] },
-  { id: 'theme-emerald', type: 'theme', name: 'Emerald Forest', price: 220, description: 'Calm botanical emerald & mint tiles.', preview: ['#071915', '#34D399', '#2DD4BF'] },
-  { id: 'theme-amber', type: 'theme', name: 'Solar Gold', price: 320, description: 'Warm amber glow with crisp obsidian contrast.', preview: ['#18120A', '#FFD166', '#F97316'] },
-  { id: 'theme-cyber', type: 'theme', name: 'Neon Cyber', price: 480, description: 'High-contrast cyan & magenta arcade vibe.', preview: ['#090B1A', '#22D3EE', '#E879F9'] },
-  { id: 'theme-crimson', type: 'theme', name: 'Royal Sunset', price: 650, description: 'Rich rose & gold championship palette.', preview: ['#1A0C16', '#FB7185', '#FFD166'] },
-
-  // APP BACKGROUNDS
-  { id: 'bg-default', type: 'background', name: 'Deep Nebula', price: 0, description: 'Subtle violet & teal radial nebula.', css: 'radial-gradient(ellipse 80% 50% at 15% -10%, rgba(124, 92, 252, 0.14), transparent 60%), radial-gradient(ellipse 65% 45% at 88% 8%, rgba(57, 213, 200, 0.1), transparent 55%), #0B1020' },
-  { id: 'bg-aurora', type: 'background', name: 'Northern Aurora', price: 280, description: 'Emerald & aqua shimmer across the sky.', css: 'radial-gradient(ellipse 75% 50% at 20% 0%, rgba(52, 211, 153, 0.16), transparent 60%), radial-gradient(ellipse 70% 55% at 80% 20%, rgba(56, 189, 248, 0.14), transparent 55%), #07131A' },
-  { id: 'bg-sunset', type: 'background', name: 'Twilight Horizon', price: 380, description: 'Rose, violet, and dusk amber atmosphere.', css: 'radial-gradient(ellipse 80% 50% at 15% 0%, rgba(251, 113, 133, 0.14), transparent 60%), radial-gradient(ellipse 70% 50% at 85% 5%, rgba(255, 209, 102, 0.11), transparent 55%), #120B1C' },
-  { id: 'bg-cosmos', type: 'background', name: 'Midnight Cosmos', price: 600, description: 'Deep indigo stardust for focused play.', css: 'radial-gradient(ellipse 85% 55% at 50% -15%, rgba(167, 139, 250, 0.18), transparent 62%), radial-gradient(ellipse 50% 40% at 10% 85%, rgba(57, 213, 200, 0.1), transparent 55%), #050713' },
-
-  // COSMETIC TITLES
-  { id: 'title-default', type: 'title', name: 'Auto (By Level)', price: 0, description: 'Displays your highest earned level title.' },
-  { id: 'title-eagle', type: 'title', name: 'Eagle Eye', price: 200, description: 'Equip the sharp-sighted "Eagle Eye" badge.' },
-  { id: 'title-team', type: 'title', name: 'Co-op Captain', price: 300, description: 'Celebrate teamwork with "Co-op Captain".' },
-  { id: 'title-architect', type: 'title', name: 'Grid Architect', price: 450, description: 'Show off your love for huge puzzles.' },
-  { id: 'title-legend', type: 'title', name: 'Million-Mile Icon', price: 1200, description: 'Prestigious golden title for elite hunters.' },
-];
-
-export const DEFAULT_OWNED_ITEMS = [
-  'avatar-default',
-  'theme-midnight',
-  'bg-default',
-  'title-default',
-];
-
-export function getShopItemById(id) {
-  return SHOP_ITEMS.find((item) => item.id === id) || null;
-}
+export {
+  DEFAULT_OWNED_ITEMS,
+  RARITY_META,
+  RARITY_ORDER,
+  SHOP_CATEGORIES,
+  SHOP_ITEMS,
+  getRarityMeta,
+  getShopItemById,
+} from './shopCatalog.js';
 
 export function getTitleForLevel(level) {
   let matched = LEVEL_TITLES[0];

@@ -1,0 +1,262 @@
+/* Live Cosmetic Visual Effects for Premium & Luxury Shop Items */
+
+/* ────────── Rarity Card Shimmer ────────── */
+@keyframes luxuryShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.rarity-ultimate-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.rarity-ultimate-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(253, 224, 71, 0.14) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: luxuryShimmer 4.5s linear infinite;
+}
+
+/* ────────── Animated Profile Frames ────────── */
+@keyframes spinFrame {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseEmerald {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.55), 0 0 18px rgba(52, 211, 153, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.85), 0 0 28px rgba(52, 211, 153, 0.65);
+  }
+}
+
+.frame-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.15rem;
+}
+
+.frame-emerald {
+  border-radius: 1.15rem;
+  animation: pulseEmerald 2.2s ease-in-out infinite;
+}
+
+.frame-orbit,
+.frame-solar,
+.frame-prism,
+.frame-sovereign {
+  position: relative;
+  padding: 3px;
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+
+.frame-orbit::before,
+.frame-solar::before,
+.frame-prism::before,
+.frame-sovereign::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  animation: spinFrame 4s linear infinite;
+  z-index: 0;
+}
+
+.frame-orbit::before {
+  background: conic-gradient(#22d3ee, #7c5cfc, transparent, #22d3ee);
+}
+
+.frame-solar::before {
+  background: conic-gradient(#fde047, #f97316, #fb7185, #fde047);
+  animation-duration: 3.4s;
+}
+
+.frame-prism::before {
+  background: conic-gradient(#38bdf8, #a78bfa, #e879f9, #fb7185, #fde047, #34d399, #38bdf8);
+  animation-duration: 2.8s;
+}
+
+.frame-sovereign::before {
+  background: conic-gradient(#fde047, #ffffff, #f59e0b, #7c5cfc, #fde047);
+  animation-duration: 2.6s;
+}
+
+.frame-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: 1.05rem;
+  overflow: hidden;
+}
+
+/* ────────── Profile Auras & Effects ────────── */
+@keyframes auraBreath {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.95;
+  }
+}
+
+.aura-layer {
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aura-mist {
+  background: radial-gradient(circle, rgba(57, 213, 200, 0.42), transparent 70%);
+  animation: auraBreath 3s ease-in-out infinite;
+}
+
+.aura-halo {
+  background: radial-gradient(circle, rgba(124, 92, 252, 0.52), rgba(167, 139, 250, 0.18) 55%, transparent 72%);
+  animation: auraBreath 2.4s ease-in-out infinite;
+}
+
+.aura-flare {
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.55), rgba(249, 115, 22, 0.25) 55%, transparent 75%);
+  animation: auraBreath 2.1s ease-in-out infinite;
+}
+
+.aura-vortex {
+  background: conic-gradient(from 0deg, rgba(232, 121, 249, 0.5), rgba(34, 211, 238, 0.45), rgba(251, 113, 133, 0.5), rgba(232, 121, 249, 0.5));
+  filter: blur(12px);
+  animation: spinFrame 5s linear infinite;
+}
+
+.aura-godray {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(253, 224, 71, 0.48) 0deg 12deg,
+    transparent 12deg 30deg
+  );
+  filter: blur(6px);
+  animation: spinFrame 9s linear infinite;
+}
+
+/* ────────── Animated Premium Backgrounds ────────── */
+@keyframes bgDrift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.bg-animated-starfield,
+.bg-animated-molten,
+.bg-animated-prism {
+  background-size: 220% 220% !important;
+  animation: bgDrift 18s ease-in-out infinite;
+}
+
+/* ────────── Extra Luxury Word Grid Themes ────────── */
+[data-theme='theme-obsidian'] .word-grid-shell {
+  background: linear-gradient(155deg, rgba(16, 22, 34, 0.98), rgba(6, 9, 16, 0.99));
+  border-color: rgba(148, 163, 184, 0.42);
+  box-shadow: 0 20px 60px -15px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+[data-theme='theme-obsidian'] .game-cell {
+  background: rgba(30, 41, 59, 0.62);
+  border-color: rgba(226, 232, 240, 0.14);
+}
+
+[data-theme='theme-imperial'] .word-grid-shell {
+  background: linear-gradient(155deg, rgba(36, 27, 12, 0.98), rgba(16, 12, 5, 0.99));
+  border-color: rgba(253, 224, 71, 0.55);
+  box-shadow: 0 20px 60px -15px rgba(253, 224, 71, 0.32), inset 0 1px 0 rgba(253, 224, 71, 0.28);
+}
+[data-theme='theme-imperial'] .game-cell {
+  background: rgba(54, 40, 16, 0.6);
+  border-color: rgba(253, 224, 71, 0.2);
+  color: #fef9c3;
+}
+
+/* ────────── Animated Letter Selection Effects ────────── */
+@keyframes rainbowShift {
+  0% {
+    background-color: #7c5cfc;
+    border-color: #c4b5fd;
+  }
+  33% {
+    background-color: #22d3ee;
+    border-color: #a5f3fc;
+  }
+  66% {
+    background-color: #fb7185;
+    border-color: #fecdd3;
+  }
+  100% {
+    background-color: #7c5cfc;
+    border-color: #c4b5fd;
+  }
+}
+
+[data-selection='sel-emerald'] .game-cell--selecting {
+  background: rgba(52, 211, 153, 0.88) !important;
+  border-color: #a7f3d0 !important;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 8px 20px rgba(52, 211, 153, 0.55) !important;
+}
+
+[data-selection='sel-laser'] .game-cell--selecting {
+  background: rgba(6, 182, 212, 0.92) !important;
+  border-color: #ecfeff !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.65), 0 0 20px rgba(34, 211, 238, 0.85) !important;
+}
+
+[data-selection='sel-solar'] .game-cell--selecting {
+  background: linear-gradient(135deg, #f59e0b, #fde047) !important;
+  color: #141008 !important;
+  border-color: #fef9c3 !important;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.55), 0 0 22px rgba(249, 115, 22, 0.75) !important;
+}
+
+[data-selection='sel-rainbow'] .game-cell--selecting {
+  animation: rainbowShift 1.8s linear infinite !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(232, 121, 249, 0.65) !important;
+}
+
+[data-selection='sel-starlight'] .game-cell--selecting {
+  background: linear-gradient(135deg, #fde047, #ffffff, #f59e0b) !important;
+  color: #0b1020 !important;
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75), 0 0 26px rgba(253, 224, 71, 0.9) !important;
+}
+
+/* ────────── Exclusive Title Pill Shimmer ────────── */
+.title-ultimate-text {
+  background: linear-gradient(90deg, #fde047, #ffffff, #fb7185, #39d5c8, #fde047);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: luxuryShimmer 3.5s linear infinite;
+}

@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import GameCell from './GameCell.jsx';
 import { computeLinePath } from '../engine/selectionEngine.js';
 import { cellKey } from '../utils/helpers.js';
+import { useGameStore } from '../store/gameStore.js';
+import { getShopItemById } from '../data/shopCatalog.js';
 
 /**
  * Interactive square word search grid supporting:
@@ -29,6 +31,8 @@ export default function GameGrid({
   const [focusedCell, setFocusedCell] = useState({ row: 0, col: 0 });
   const [errorFlash, setErrorFlash] = useState(false);
   const movedDuringPointer = useRef(false);
+  const equippedSelectionEffect = useGameStore((s) => s.gamification.equippedSelectionEffect);
+  const selectionStroke = getShopItemById(equippedSelectionEffect)?.strokeColor || '#7C5CFC';
 
   // Compute current active line path
   const activePath = useMemo(() => {
@@ -343,10 +347,10 @@ export default function GameGrid({
                 y1={cellCenterPct(activePath[0].row)}
                 x2={cellCenterPct(activePath[activePath.length - 1].col)}
                 y2={cellCenterPct(activePath[activePath.length - 1].row)}
-                stroke="#7C5CFC"
+                stroke={selectionStroke}
                 strokeWidth={lineWidthPct}
                 strokeLinecap="round"
-                opacity="0.4"
+                opacity="0.48"
               />
             )}
           </svg>

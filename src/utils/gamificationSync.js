@@ -45,7 +45,7 @@ export async function grantServerReward({
   }
 }
 
-export async function purchaseServerItem({ itemId, price }) {
+export async function purchaseServerItem({ itemId, price, extraItems = [] }) {
   if (!isSupabaseConfigured || !supabase) return null;
   const playerId = getOrCreateSyncPlayerId();
   if (!playerId) return null;
@@ -54,6 +54,7 @@ export async function purchaseServerItem({ itemId, price }) {
       p_player_id: playerId,
       p_item_id: itemId,
       p_price: price,
+      p_extra_items: extraItems,
     });
     if (error) return null;
     return data;
@@ -73,6 +74,10 @@ export async function syncProgressionToServer(gamification) {
       p_equipped_theme: gamification.equippedTheme,
       p_equipped_background: gamification.equippedBackground,
       p_equipped_title: gamification.equippedTitle,
+      p_equipped_frame: gamification.equippedFrame || 'frame-none',
+      p_equipped_selection_effect: gamification.equippedSelectionEffect || 'sel-default',
+      p_equipped_victory_effect: gamification.equippedVictoryEffect || 'vic-default',
+      p_equipped_aura: gamification.equippedAura || 'aura-none',
       p_daily_streak: gamification.dailyStreak,
       p_best_daily_streak: gamification.bestDailyStreak,
       p_last_active_date: gamification.lastActiveDateKey,

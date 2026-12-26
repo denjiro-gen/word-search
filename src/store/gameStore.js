@@ -77,9 +77,13 @@ function createDefaultGamification() {
     lastActiveDateKey: null,
     ownedItems: [...DEFAULT_OWNED_ITEMS],
     equippedAvatar: 'avatar-default',
+    equippedFrame: 'frame-none',
     equippedTheme: 'theme-midnight',
     equippedBackground: 'bg-default',
     equippedTitle: 'title-default',
+    equippedSelectionEffect: 'sel-default',
+    equippedVictoryEffect: 'vic-default',
+    equippedAura: 'aura-none',
     unlockedAchievementIds: [],
     claimedMilesIds: [],
     claimedChallengeIds: [],
@@ -510,32 +514,63 @@ export const useGameStore = create((set, get) => ({
     });
   },
 
-  // Reward Shop & Cosmetics
+  // Reward Shop & Cosmetics (supports single items, collectibles, and multi-item bundles)
   purchaseShopItem: (itemId) => {
     const state = get();
     const item = getShopItemById(itemId);
     if (!item) return { ok: false, error: 'Item not found.' };
 
     const gam = state.gamification;
+    const isBundle = item.type === 'bundle' && Array.isArray(item.bundleItems);
+
     if (gam.ownedItems.includes(itemId)) {
       return { ok: true, alreadyOwned: true };
     }
-    if (gam.coins < item.price) {
-      return { ok: false, error: 'Not enough coins yet. Complete puzzles or challenges to earn more!' };
+    if (isBundle && item.bundleItems.every((bid) => gam.ownedItems.includes(bid))) {
+      return { ok: true, alreadyOwned: true };
     }
+    if (gam.coins < item.price) {
+      return {
+        ok: false,
+        error: 'Not enough coins yet. Complete puzzles, quests, or miles milestones to earn more!',
+      };
+    }
+
+    const itemsToAdd = isBundle ? [itemId, ...item.bundleItems] : [itemId];
+    const nextOwned = Array.from(new Set([...gam.ownedItems, ...itemsToAdd]));
 
     const nextGam = {
       ...gam,
       coins: gam.coins - item.price,
-      ownedItems: [...gam.ownedItems, itemId],
+      ownedItems: nextOwned,
     };
-    if (item.type === 'avatar') nextGam.equippedAvatar = itemId;
-    if (item.type === 'theme') nextGam.equippedTheme = itemId;
-    if (item.type === 'background') nextGam.equippedBackground = itemId;
-    if (item.type === 'title') nextGam.equippedTitle = itemId;
 
-    playWordFoundSound(state.profile.soundEnabled, 2);
-    purchaseServerItem({ itemId, price: item.price });
+    const applyEquip = (target) => {
+      if (!target) return;
+      if (target.type === 'avatar') nextGam.equippedAvatar = target.id;
+      if (target.type === 'frame') nextGam.equippedFrame = target.id;
+      if (target.type === 'theme') nextGam.equippedTheme = target.id;
+      if (target.type === 'background') nextGam.equippedBackground = target.id;
+      if (target.type === 'title') nextGam.equippedTitle = target.id;
+      if (target.type === 'selectionEffect') nextGam.equippedSelectionEffect = target.id;
+      if (target.type === 'victoryEffect') nextGam.equippedVictoryEffect = target.id;
+      if (target.type === 'aura') nextGam.equippedAura = target.id;
+    };
+
+    if (isBundle) {
+      for (const bid of item.bundleItems) {
+        applyEquip(getShopItemById(bid));
+      }
+    } else {
+      applyEquip(item);
+    }
+
+    playCompletionSound(state.profile.soundEnabled);
+    purchaseServerItem({
+      itemId,
+      price: item.price,
+      extraItems: isBundle ? item.bundleItems : [],
+    });
     syncProgressionToServer(nextGam);
 
     const nextState = { ...state, gamification: nextGam };
@@ -546,9 +581,13 @@ export const useGameStore = create((set, get) => ({
         ...state.rewardNotifications,
         {
           id: `shop-${itemId}-${Date.now()}`,
-          type: 'challenge',
-          title: `Unlocked ${item.name}!`,
-          subtitle: 'Equipped to your profile.',
+          type: 'achievement',
+          title: isBundle ? `Bundle Unlocked: ${item.name}!` : `Unlocked ${item.name}!`,
+          subtitle: isBundle
+            ? `${item.bundleItems.length} exclusive cosmetics added & equipped.`
+            : item.type === 'collectible'
+            ? 'Added permanently to your Collectible Showcase!'
+            : 'Equipped live to your profile & game.',
           xp: 0,
           coins: 0,
         },
@@ -561,12 +600,17 @@ export const useGameStore = create((set, get) => ({
     const state = get();
     const item = getShopItemById(itemId);
     if (!item || !state.gamification.ownedItems.includes(itemId)) return false;
+    if (item.type === 'collectible' || item.type === 'bundle') return false;
 
     const nextGam = { ...state.gamification };
     if (item.type === 'avatar') nextGam.equippedAvatar = itemId;
+    if (item.type === 'frame') nextGam.equippedFrame = itemId;
     if (item.type === 'theme') nextGam.equippedTheme = itemId;
     if (item.type === 'background') nextGam.equippedBackground = itemId;
     if (item.type === 'title') nextGam.equippedTitle = itemId;
+    if (item.type === 'selectionEffect') nextGam.equippedSelectionEffect = itemId;
+    if (item.type === 'victoryEffect') nextGam.equippedVictoryEffect = itemId;
+    if (item.type === 'aura') nextGam.equippedAura = itemId;
 
     playClickSound(state.profile.soundEnabled);
     syncProgressionToServer(nextGam);

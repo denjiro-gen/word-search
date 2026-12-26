@@ -100,21 +100,49 @@ describe('Gamification Engine', () => {
 
   it('prevents duplicate shop purchases and deducts coins properly in store', () => {
     const store = useGameStore.getState();
-    // Insufficient coins
+    // Insufficient coins (avatar-fox is 12,000 coins in Rare tier)
     expect(store.purchaseShopItem('avatar-fox').ok).toBe(false);
 
     // Grant coins & purchase
     useGameStore.setState((s) => ({
-      gamification: { ...s.gamification, coins: 300 },
+      gamification: { ...s.gamification, coins: 20000 },
     }));
     const buy = useGameStore.getState().purchaseShopItem('avatar-fox');
     expect(buy.ok).toBe(true);
-    expect(useGameStore.getState().gamification.coins).toBe(180);
+    expect(useGameStore.getState().gamification.coins).toBe(8000);
     expect(useGameStore.getState().gamification.equippedAvatar).toBe('avatar-fox');
 
     // Repeat purchase does NOT double-charge
     const dup = useGameStore.getState().purchaseShopItem('avatar-fox');
     expect(dup.alreadyOwned).toBe(true);
-    expect(useGameStore.getState().gamification.coins).toBe(180);
+    expect(useGameStore.getState().gamification.coins).toBe(8000);
+  });
+
+  it('unlocks and equips every cosmetic inside a million-coin luxury bundle atomically', () => {
+    useGameStore.setState((s) => ({
+      gamification: { ...s.gamification, coins: 1200000 },
+    }));
+    const res = useGameStore.getState().purchaseShopItem('bundle-million');
+    expect(res.ok).toBe(true);
+
+    const gam = useGameStore.getState().gamification;
+    expect(gam.coins).toBe(200000);
+    expect(gam.ownedItems).toContain('bundle-million');
+    expect(gam.ownedItems).toContain('avatar-crown');
+    expect(gam.ownedItems).toContain('frame-sovereign');
+    expect(gam.ownedItems).toContain('title-sovereign');
+    expect(gam.ownedItems).toContain('theme-imperial');
+    expect(gam.ownedItems).toContain('sel-starlight');
+
+    expect(gam.equippedAvatar).toBe('avatar-crown');
+    expect(gam.equippedFrame).toBe('frame-sovereign');
+    expect(gam.equippedTitle).toBe('title-sovereign');
+    expect(gam.equippedTheme).toBe('theme-imperial');
+    expect(gam.equippedSelectionEffect).toBe('sel-starlight');
+
+    // Re-buying bundle does not double-charge
+    const dup = useGameStore.getState().purchaseShopItem('bundle-million');
+    expect(dup.alreadyOwned).toBe(true);
+    expect(useGameStore.getState().gamification.coins).toBe(200000);
   });
 });

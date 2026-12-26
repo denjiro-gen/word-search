@@ -32,6 +32,7 @@ export default function App() {
   const navigate = useGameStore((s) => s.navigate);
   const equippedBackground = useGameStore((s) => s.gamification.equippedBackground);
   const equippedTheme = useGameStore((s) => s.gamification.equippedTheme);
+  const equippedSelectionEffect = useGameStore((s) => s.gamification.equippedSelectionEffect);
   const [inviteCode, setInviteCode] = useState('');
 
   // Support direct 1v1 invitation links (?mode=versus&code=XXXXXX)
@@ -46,9 +47,15 @@ export default function App() {
   // Apply equipped Reward Shop background live
   const bgItem = getShopItemById(equippedBackground);
   const appStyle = bgItem?.css ? { background: bgItem.css } : undefined;
+  const bgAnimClass = bgItem?.bgClass || '';
 
   return (
-    <div className="flex min-h-screen flex-col transition-colors duration-300" style={appStyle} data-theme={equippedTheme}>
+    <div
+      className={`flex min-h-screen flex-col transition-colors duration-300 ${bgAnimClass}`}
+      style={appStyle}
+      data-theme={equippedTheme}
+      data-selection={equippedSelectionEffect}
+    >
       <Navbar />
       <main className="flex-1">
         {activePage === 'landing' && <LandingPage />}

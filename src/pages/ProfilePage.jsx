@@ -16,7 +16,7 @@ import {
 import { useGameStore } from '../store/gameStore.js';
 import { DIFFICULTY_LIST } from '../data/difficulties.js';
 import { CATEGORIES, RANDOM_CATEGORY, getCategoryById } from '../data/categories.js';
-import { getShopItemById } from '../data/gamification.js';
+import { getShopItemById, SHOP_ITEMS, getRarityMeta } from '../data/shopCatalog.js';
 import {
   computeLevelFromXp,
   evaluateAchievements,
@@ -39,9 +39,19 @@ export default function ProfilePage() {
 
   const levelInfo = useMemo(() => computeLevelFromXp(gamification.xp), [gamification.xp]);
   const avatarItem = getShopItemById(gamification.equippedAvatar);
+  const frameItem = getShopItemById(gamification.equippedFrame);
+  const auraItem = getShopItemById(gamification.equippedAura);
   const titleItem = getShopItemById(gamification.equippedTitle);
   const displayTitle =
     titleItem && titleItem.id !== 'title-default' ? titleItem.name : levelInfo.title;
+  const isUltimateTitle = titleItem?.rarity === 'ultimate';
+  const ownedCollectibles = useMemo(
+    () =>
+      SHOP_ITEMS.filter(
+        (i) => i.type === 'collectible' && gamification.ownedItems.includes(i.id)
+      ),
+    [gamification.ownedItems]
+  );
 
   const { items: achievements } = useMemo(
     () =>
@@ -89,20 +99,35 @@ export default function ProfilePage() {
       <div className="card-surface mt-6 rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-3xl shadow-accent"
-              style={{
-                backgroundColor: `${avatarItem?.color || '#7C5CFC'}28`,
-                border: `2px solid ${avatarItem?.color || '#7C5CFC'}`,
-              }}
-            >
-              {avatarItem?.emoji || '🧭'}
+            <div className="relative flex items-center justify-center">
+              {auraItem?.auraClass && <span className={`aura-layer ${auraItem.auraClass}`} />}
+              <div className={`frame-wrap relative z-10 ${frameItem?.frameClass || ''}`}>
+                <div
+                  className="frame-inner flex h-16 w-16 shrink-0 items-center justify-center text-3xl shadow-accent"
+                  style={{
+                    backgroundColor: `${avatarItem?.color || '#7C5CFC'}28`,
+                    border: frameItem?.frameClass ? undefined : `2px solid ${avatarItem?.color || '#7C5CFC'}`,
+                  }}
+                >
+                  {avatarItem?.emoji || '🧭'}
+                </div>
+              </div>
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-xl font-bold text-white">{profile.name}</h2>
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#FFD166]/45 bg-[#FFD166]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FDE68A]">
-                  <Sparkles className="h-3 w-3" /> {displayTitle}
+                  <Sparkles className="h-3 w-3" />
+                  <span
+                    className={isUltimateTitle ? 'title-ultimate-text' : ''}
+                    style={
+                      !isUltimateTitle && titleItem?.titleColor
+                        ? { color: titleItem.titleColor }
+                        : undefined
+                    }
+                  >
+                    {displayTitle}
+                  </span>
                 </span>
               </div>
               <p className="mt-1 text-xs text-[#94A3B8]">
@@ -226,6 +251,54 @@ export default function ProfilePage() {
             </button>
           </div>
         </form>
+      </div>
+
+      {/* Permanent Limited Edition Collectible Showcase */}
+      <div className="card-surface mt-6 rounded-3xl p-6">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-bold text-white">Collectible Vault</h2>
+            <p className="text-xs text-[#94A3B8]">
+              Permanent limited-edition relics acquired from the Luxury Boutique.
+            </p>
+          </div>
+          <span className="font-mono text-xs font-bold text-[#FFD166]">
+            {ownedCollectibles.length} / {SHOP_ITEMS.filter((i) => i.type === 'collectible').length}
+          </span>
+        </div>
+
+        {ownedCollectibles.length === 0 ? (
+          <div className="mt-4 rounded-2xl border border-dashed border-slate-500/30 bg-[#0B1020]/45 p-6 text-center text-xs text-[#94A3B8]">
+            No collectibles yet. Visit the{' '}
+            <button
+              type="button"
+              onClick={() => navigate('shop')}
+              className="font-bold text-[#39D5C8] hover:underline"
+            >
+              Luxury Shop
+            </button>{' '}
+            to begin your collection.
+          </div>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {ownedCollectibles.map((col) => {
+              const rMeta = getRarityMeta(col.rarity);
+              return (
+                <div
+                  key={col.id}
+                  className="flex flex-col items-center rounded-2xl border bg-[#0B1020]/65 p-3 text-center"
+                  style={{ borderColor: rMeta.border, boxShadow: rMeta.glow }}
+                >
+                  <span className="text-3xl">{col.emoji}</span>
+                  <p className="mt-1.5 text-xs font-bold text-white">{col.name}</p>
+                  <span className="mt-0.5 text-[9px] font-bold uppercase" style={{ color: rMeta.color }}>
+                    {col.limitedTag || rMeta.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Preferences */}
