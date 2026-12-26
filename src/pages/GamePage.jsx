@@ -86,6 +86,8 @@ export default function GamePage() {
         score={score}
         wordStreak={wordStreak}
         hintsRemaining={hintsRemaining}
+        foundCount={foundWords.length}
+        totalWords={puzzle.words.length}
         status={status}
         onHint={useHint}
         onPauseToggle={handlePauseToggle}

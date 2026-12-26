@@ -1,13 +1,17 @@
 import { getDifficultyConfig } from '../data/difficulties.js';
 import { CATEGORIES, getCategoryById } from '../data/categories.js';
 import { getEligibleWords } from '../data/words.js';
-import { placeWordsWithBacktracking, shuffle } from './wordPlacement.js';
+import {
+  placeWordsWithBacktracking,
+  placeWordsWithFastMultiPass,
+  shuffle,
+} from './wordPlacement.js';
 import { verifyPuzzle } from './wordValidation.js';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /**
- * Weighted English-friendly filler pool mixed with target-word distractor letters
+ * Weighted filler pool mixed with target-word distractor letters
  * so higher difficulties feel genuinely challenging.
  */
 function buildFillerPool(wordEntries, distractorBias = 0.25) {
@@ -44,17 +48,45 @@ function fillEmptyCells(grid, fillerPool, rng = Math.random) {
 }
 
 /**
- * Select a clean, duplicate-free set of words from the category matching difficulty rules.
- * Ensures no word is longer than the grid size.
+ * Automatically calculate the ideal starting grid dimension based on
+ * difficulty rules, requested word count, and longest word length.
  */
-export function pickWordSet(categoryId, difficultyConfig, gridSize, rng = Math.random) {
+export function computeAutoGridSize(diffConfig, wordEntries, targetWordCount) {
+  const totalLetters = wordEntries.reduce((sum, e) => sum + e.word.length, 0);
+  const longestWord = wordEntries.reduce((max, e) => Math.max(max, e.word.length), 0);
+
+  // Target comfortable packing density (looser for 2-direction Easy puzzles)
+  const densityFactor = diffConfig.allowDiagonal ? 0.56 : 0.42;
+  const areaEstimate = Math.ceil(Math.sqrt(totalLetters / densityFactor));
+  const countFloor =
+    targetWordCount >= 45
+      ? 19
+      : targetWordCount >= 35
+      ? 17
+      : targetWordCount >= 25
+      ? 15
+      : targetWordCount >= 18
+      ? 13
+      : 10;
+
+  return Math.max(diffConfig.gridSize, countFloor, longestWord + 1, areaEstimate);
+}
+
+/**
+ * Select a clean, duplicate-free set of words from the category matching difficulty rules.
+ * If a single category has fewer strict-length words than requested (e.g., 50-word Expert),
+ * it safely widens the length range within the same category first, and only blends
+ * related general words if absolutely needed to guarantee zero missing words.
+ */
+export function pickWordSet(categoryId, difficultyConfig, gridSize, targetCount, rng = Math.random) {
+  const desiredCount = targetCount || difficultyConfig.wordCount;
   const maxAllowedLen = Math.min(difficultyConfig.maxWordLength, gridSize);
   let pool = getEligibleWords(categoryId, difficultyConfig.minWordLength, maxAllowedLen);
+  const seen = new Set(pool.map((w) => w.word));
 
-  // Fallback only if a category ever lacks enough words in the strict range
-  if (pool.length < difficultyConfig.wordCount) {
+  // First widen length bounds inside the same category
+  if (pool.length < desiredCount) {
     const broader = getEligibleWords(categoryId, 3, gridSize);
-    const seen = new Set(pool.map((w) => w.word));
     for (const w of broader) {
       if (!seen.has(w.word)) {
         seen.add(w.word);
@@ -63,8 +95,19 @@ export function pickWordSet(categoryId, difficultyConfig, gridSize, rng = Math.r
     }
   }
 
+  // Fallback blend from general knowledge if still short
+  if (pool.length < desiredCount) {
+    const generalPool = getEligibleWords('general', 3, Math.min(12, gridSize));
+    for (const w of generalPool) {
+      if (!seen.has(w.word)) {
+        seen.add(w.word);
+        pool.push(w);
+      }
+    }
+  }
+
   const shuffled = shuffle(pool, rng);
-  return shuffled.slice(0, difficultyConfig.wordCount);
+  return shuffled.slice(0, desiredCount);
 }
 
 /**
@@ -73,38 +116,88 @@ export function pickWordSet(categoryId, difficultyConfig, gridSize, rng = Math.r
  * Options:
  *  - difficulty: 'easy' | 'medium' | 'hard' | 'expert'
  *  - category: category id or 'random'
+ *  - wordCount: optional target word count (clamped to difficulty range)
  *  - rng: optional pseudo-random generator () => [0, 1)
- *  - maxRetries: retries per grid size before expanding (default 6)
+ *  - maxRetries: retries per grid size before expanding
  */
 export function generateWordSearch({
   difficulty = 'medium',
   category = 'animals',
+  wordCount = null,
   rng = Math.random,
   maxRetries = 6,
 } = {}) {
   const diffConfig = getDifficultyConfig(difficulty);
+  const targetCount = wordCount
+    ? Math.max(
+        diffConfig.minWordCount,
+        Math.min(diffConfig.maxWordCount, Math.round(wordCount))
+      )
+    : diffConfig.wordCount;
+
   const resolvedCategoryId =
     category === 'random'
       ? CATEGORIES[Math.floor(rng() * CATEGORIES.length)].id
       : getCategoryById(category).id;
 
   const allowedDirections = diffConfig.allowedDirections.slice();
-  const minGrid = diffConfig.gridSize;
-  const maxGrid = Math.max(minGrid, diffConfig.maxGridSize || minGrid + 2);
+  const sampleWords = pickWordSet(
+    resolvedCategoryId,
+    diffConfig,
+    Math.max(diffConfig.maxGridSize, 18),
+    targetCount,
+    rng
+  );
+  const minGrid = computeAutoGridSize(diffConfig, sampleWords, targetCount);
+  const maxGrid = Math.max(minGrid + 2, diffConfig.maxGridSize || 24);
+  const timeLimitSeconds = Math.max(
+    diffConfig.timeLimitSeconds,
+    Math.ceil((targetCount * (diffConfig.secondsPerWord || 30)) / 30) * 30
+  );
 
   for (let gridSize = minGrid; gridSize <= maxGrid; gridSize++) {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
-      const wordEntries = pickWordSet(resolvedCategoryId, diffConfig, gridSize, rng);
-
-      const placementResult = placeWordsWithBacktracking(
+      const wordEntries = pickWordSet(
+        resolvedCategoryId,
+        diffConfig,
         gridSize,
-        wordEntries,
-        allowedDirections,
-        diffConfig.overlapBias,
+        targetCount,
         rng
       );
 
-      if (!placementResult) continue;
+      // Use fast multi-pass greedy solver for large word counts (20–50 words)
+      // and classic backtracking for smaller puzzles.
+      const placementResult =
+        wordEntries.length > 18
+          ? placeWordsWithFastMultiPass(
+              gridSize,
+              wordEntries,
+              allowedDirections,
+              diffConfig.overlapBias,
+              rng,
+              24
+            )
+          : placeWordsWithBacktracking(
+              gridSize,
+              wordEntries,
+              allowedDirections,
+              diffConfig.overlapBias,
+              rng,
+              6000,
+              20
+            ) ||
+            placeWordsWithFastMultiPass(
+              gridSize,
+              wordEntries,
+              allowedDirections,
+              diffConfig.overlapBias,
+              rng,
+              18
+            );
+
+      if (!placementResult || placementResult.placements.length !== wordEntries.length) {
+        continue;
+      }
 
       const fillerPool = buildFillerPool(wordEntries, diffConfig.distractorBias);
       const grid = fillEmptyCells(placementResult.grid, fillerPool, rng);
@@ -119,12 +212,13 @@ export function generateWordSearch({
         difficulty: diffConfig.id,
         category: resolvedCategoryId,
         gridSize,
+        wordCount: words.length,
         grid,
         words,
         allowedDirections,
         allowBackward: diffConfig.allowBackward,
         allowDiagonal: diffConfig.allowDiagonal,
-        timeLimitSeconds: diffConfig.timeLimitSeconds,
+        timeLimitSeconds,
         maxHints: diffConfig.maxHints,
         createdAt: new Date().toISOString(),
       };
@@ -137,6 +231,6 @@ export function generateWordSearch({
   }
 
   throw new Error(
-    `Failed to generate a valid ${diffConfig.name} puzzle for category "${resolvedCategoryId}".`
+    `Failed to generate a valid ${diffConfig.name} puzzle (${targetCount} words) for category "${resolvedCategoryId}".`
   );
 }

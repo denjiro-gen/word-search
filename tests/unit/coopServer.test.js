@@ -93,7 +93,7 @@ describe('Socket.IO 2-Player Cooperative Server', () => {
 
     const [room1, room2] = await Promise.all([p1StartedPromise, p2StartedPromise]);
     expect(room1.puzzle.id).toBe(room2.puzzle.id);
-    expect(room1.puzzle.words.length).toBe(5);
+    expect(room1.puzzle.words.length).toBe(12);
 
     // Live partner selection sync
     const partnerSelPromise = waitForEvent(p2, 'partner:selection');
@@ -164,7 +164,7 @@ describe('Socket.IO 2-Player Cooperative Server', () => {
       if (donePromise) {
         const finalEvent = await donePromise;
         expect(finalEvent.status).toBe('completed');
-        expect(finalEvent.foundCount).toBe(5);
+        expect(finalEvent.foundCount).toBe(12);
       }
     }
   });

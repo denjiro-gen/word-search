@@ -228,3 +228,137 @@ export function placeWordsWithBacktracking(
 
   return { grid, placements };
 }
+
+/**
+ * Fast multi-pass randomized greedy placement solver ideal for dense 20–50 word puzzles.
+ * Guarantees either ALL words are placed cleanly without conflict, or returns null.
+ */
+export function placeWordsWithFastMultiPass(
+  size,
+  wordEntries,
+  allowedDirections,
+  overlapBias = 0.4,
+  rng = Math.random,
+  maxPasses = 24
+) {
+  const sortedBase = wordEntries
+    .slice()
+    .sort((a, b) => b.word.length - a.word.length);
+
+  for (let pass = 0; pass < maxPasses; pass++) {
+    const grid = createEmptyGrid(size);
+    const placements = [];
+    // Shuffle words within similar length buckets for variety & high pack rate
+    const ordered = shuffle(sortedBase, rng).sort(
+      (a, b) => b.word.length - a.word.length
+    );
+
+    let allPlaced = true;
+
+    for (let index = 0; index < ordered.length; index++) {
+      const entry = ordered[index];
+      const word = entry.word;
+      const dirs = shuffle(allowedDirections, rng);
+
+      let bestCandidate = null;
+      let bestScore = -1;
+
+      // Sample candidate positions rapidly; inspect full board when puzzle is dense
+      const maxChecks = ordered.length >= 35 ? 240 : 180;
+      let validFound = 0;
+
+      for (const dirKey of dirs) {
+        const dir = DIRECTIONS[dirKey];
+        if (!dir) continue;
+
+        const minRow = dir.dr < 0 ? word.length - 1 : 0;
+        const maxRow = dir.dr > 0 ? size - word.length : size - 1;
+        const minCol = dir.dc < 0 ? word.length - 1 : 0;
+        const maxCol = dir.dc > 0 ? size - word.length : size - 1;
+        if (minRow > maxRow || minCol > maxCol) continue;
+
+        const rowSpan = maxRow - minRow + 1;
+        const colSpan = maxCol - minCol + 1;
+        const totalStarts = rowSpan * colSpan;
+        const tries = Math.min(totalStarts, Math.max(12, Math.floor(maxChecks / dirs.length)));
+
+        for (let t = 0; t < tries; t++) {
+          const r = minRow + Math.floor(rng() * rowSpan);
+          const c = minCol + Math.floor(rng() * colSpan);
+          const check = canPlaceWord(grid, word, r, c, dirKey);
+          if (!check.valid) continue;
+
+          validFound += 1;
+          const score = check.overlaps * (overlapBias * 4 + 0.5) + rng() * 1.6;
+          if (score > bestScore) {
+            bestScore = score;
+            bestCandidate = {
+              startRow: r,
+              startCol: c,
+              endRow: check.cells[check.cells.length - 1].row,
+              endCol: check.cells[check.cells.length - 1].col,
+              direction: dirKey,
+              overlaps: check.overlaps,
+              cells: check.cells,
+            };
+          }
+        }
+      }
+
+      // Deterministic exhaustive fallback scan for tricky late words
+      if (!bestCandidate && validFound === 0) {
+        for (const dirKey of dirs) {
+          const dir = DIRECTIONS[dirKey];
+          if (!dir) continue;
+          const minRow = dir.dr < 0 ? word.length - 1 : 0;
+          const maxRow = dir.dr > 0 ? size - word.length : size - 1;
+          const minCol = dir.dc < 0 ? word.length - 1 : 0;
+          const maxCol = dir.dc > 0 ? size - word.length : size - 1;
+          if (minRow > maxRow || minCol > maxCol) continue;
+
+          outer: for (let r = minRow; r <= maxRow; r++) {
+            for (let c = minCol; c <= maxCol; c++) {
+              const check = canPlaceWord(grid, word, r, c, dirKey);
+              if (check.valid) {
+                bestCandidate = {
+                  startRow: r,
+                  startCol: c,
+                  endRow: check.cells[check.cells.length - 1].row,
+                  endCol: check.cells[check.cells.length - 1].col,
+                  direction: dirKey,
+                  overlaps: check.overlaps,
+                  cells: check.cells,
+                };
+                break outer;
+              }
+            }
+          }
+          if (bestCandidate) break;
+        }
+      }
+
+      if (!bestCandidate) {
+        allPlaced = false;
+        break;
+      }
+
+      applyWordToGrid(grid, word, bestCandidate.cells);
+      placements.push({
+        id: `${word}-${index}`,
+        word,
+        display: entry.display,
+        start: { row: bestCandidate.startRow, col: bestCandidate.startCol },
+        end: { row: bestCandidate.endRow, col: bestCandidate.endCol },
+        direction: bestCandidate.direction,
+        overlaps: bestCandidate.overlaps,
+        cells: bestCandidate.cells,
+      });
+    }
+
+    if (allPlaced && placements.length === ordered.length) {
+      return { grid, placements };
+    }
+  }
+
+  return null;
+}

@@ -7,6 +7,7 @@ export default function WordList({ words, foundWords, activeHint }) {
   const foundMap = new Map(foundWords.map((fw) => [fw.id, fw]));
   const totalCount = words.length;
   const foundCount = foundWords.length;
+  const remainingCount = Math.max(0, totalCount - foundCount);
   const progressPct = totalCount > 0 ? Math.round((foundCount / totalCount) * 100) : 0;
 
   return (
@@ -20,8 +21,9 @@ export default function WordList({ words, foundWords, activeHint }) {
             Words to Find
           </h2>
           <p className="mt-0.5 text-xs text-[#94A3B8]">
-            <span className="font-semibold text-[#39D5C8] tabular-nums">{foundCount}</span> of{' '}
-            <span className="tabular-nums">{totalCount}</span> discovered ({progressPct}%)
+            <span className="font-semibold text-[#34D399] tabular-nums">{foundCount}</span> found ·{' '}
+            <span className="font-semibold text-[#FFD166] tabular-nums">{remainingCount}</span> left{' '}
+            <span className="text-slate-500">({progressPct}%)</span>
           </p>
         </div>
 
@@ -70,9 +72,13 @@ export default function WordList({ words, foundWords, activeHint }) {
         </div>
       )}
 
-      {/* Word chips */}
+      {/* Word chips (scrollable cleanly on large 25–50 word puzzles) */}
       <div
-        className={`${mobileExpanded ? 'mt-4 grid' : 'hidden lg:mt-4 lg:grid'} grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-2`}
+        className={`${
+          mobileExpanded ? 'mt-4 grid' : 'hidden lg:mt-4 lg:grid'
+        } grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-2 ${
+          totalCount >= 20 ? 'max-h-[420px] overflow-y-auto pr-1' : ''
+        }`}
       >
         {words.map((item) => {
           const found = foundMap.get(item.id);

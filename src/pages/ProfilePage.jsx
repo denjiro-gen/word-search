@@ -1,35 +1,69 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Accessibility,
+  Award,
   Check,
+  Coins,
+  Flame,
+  Navigation,
   Save,
+  ShoppingBag,
+  Sparkles,
   Trash2,
-  User,
   Volume2,
   VolumeX,
-  Accessibility,
 } from 'lucide-react';
 import { useGameStore } from '../store/gameStore.js';
 import { DIFFICULTY_LIST } from '../data/difficulties.js';
 import { CATEGORIES, RANDOM_CATEGORY, getCategoryById } from '../data/categories.js';
-import { computeAchievements, formatNumber, formatTime } from '../utils/helpers.js';
-import AchievementBadge from '../components/AchievementBadge.jsx';
+import { getShopItemById } from '../data/gamification.js';
+import {
+  computeLevelFromXp,
+  evaluateAchievements,
+  evaluateMilesMilestones,
+} from '../engine/gamificationEngine.js';
+import { formatNumber, formatTime } from '../utils/helpers.js';
 
 export default function ProfilePage() {
   const profile = useGameStore((s) => s.profile);
   const stats = useGameStore((s) => s.stats);
-  const history = useGameStore((s) => s.history);
+  const gamification = useGameStore((s) => s.gamification);
   const updateProfile = useGameStore((s) => s.updateProfile);
   const setSelectionOptions = useGameStore((s) => s.setSelectionOptions);
+  const navigate = useGameStore((s) => s.navigate);
   const resetAllData = useGameStore((s) => s.resetAllData);
 
   const [nameInput, setNameInput] = useState(profile.name);
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
 
-  const achievements = useMemo(
-    () => computeAchievements(stats, history),
-    [stats, history]
+  const levelInfo = useMemo(() => computeLevelFromXp(gamification.xp), [gamification.xp]);
+  const avatarItem = getShopItemById(gamification.equippedAvatar);
+  const titleItem = getShopItemById(gamification.equippedTitle);
+  const displayTitle =
+    titleItem && titleItem.id !== 'title-default' ? titleItem.name : levelInfo.title;
+
+  const { items: achievements } = useMemo(
+    () =>
+      evaluateAchievements(
+        {
+          ...gamification.metrics,
+          gamesCompleted: Math.max(gamification.metrics.gamesCompleted || 0, stats.gamesCompleted || 0),
+          totalWordsFound: Math.max(gamification.metrics.totalWordsFound || 0, stats.totalWordsFound || 0),
+          bestDailyStreak: Math.max(gamification.metrics.bestDailyStreak || 0, gamification.bestDailyStreak || 0),
+          totalMiles: gamification.totalMiles || 0,
+        },
+        gamification.unlockedAchievementIds
+      ),
+    [gamification, stats]
   );
+
+  const milesInfo = useMemo(
+    () => evaluateMilesMilestones(gamification.totalMiles, gamification.claimedMilesIds),
+    [gamification.totalMiles, gamification.claimedMilesIds]
+  );
+
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   const handleSaveName = (e) => {
     e.preventDefault();
@@ -47,46 +81,126 @@ export default function ProfilePage() {
           Player Profile
         </p>
         <h1 className="mt-1 font-display text-2xl font-extrabold text-white sm:text-3xl">
-          Settings &amp; Achievements
+          Level, Rewards &amp; Customization
         </h1>
       </div>
 
-      {/* Profile header card */}
-      <div className="card-surface mt-6 rounded-3xl p-6">
+      {/* Hero profile card with XP bar, equipped avatar & title */}
+      <div className="card-surface mt-6 rounded-3xl p-6 sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7C5CFC] to-[#39D5C8] text-white shadow-accent">
-              <User className="h-8 w-8" />
+            <div
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-3xl shadow-accent"
+              style={{
+                backgroundColor: `${avatarItem?.color || '#7C5CFC'}28`,
+                border: `2px solid ${avatarItem?.color || '#7C5CFC'}`,
+              }}
+            >
+              {avatarItem?.emoji || '🧭'}
             </div>
             <div>
-              <h2 className="font-display text-xl font-bold text-white">{profile.name}</h2>
-              <p className="text-xs text-[#94A3B8]">
-                {formatNumber(stats.totalPoints)} lifetime pts · Best Streak:{' '}
-                <strong className="text-[#FFD166]">{stats.highestStreak}</strong>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-xl font-bold text-white">{profile.name}</h2>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#FFD166]/45 bg-[#FFD166]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FDE68A]">
+                  <Sparkles className="h-3 w-3" /> {displayTitle}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#94A3B8]">
+                Level <strong className="text-white">{levelInfo.level}</strong> ·{' '}
+                {formatNumber(gamification.xp)} total XP · Fav:{' '}
+                <strong className="text-[#39D5C8]">
+                  {getCategoryById(stats.favoriteCategory || 'animals').name}
+                </strong>
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl bg-[#0B1020]/60 px-3 py-2">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Best Time</p>
-              <p className="font-mono text-sm font-bold text-white">
-                {stats.bestTimeSeconds !== null ? formatTime(stats.bestTimeSeconds) : '--:--'}
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#0B1020]/60 px-3 py-2">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Favorite</p>
-              <p className="truncate text-sm font-bold text-[#39D5C8]">
-                {getCategoryById(stats.favoriteCategory || 'animals').name}
-              </p>
-            </div>
-            <div className="rounded-xl bg-[#0B1020]/60 px-3 py-2">
-              <p className="text-[10px] uppercase text-[#94A3B8]">Completed</p>
-              <p className="font-display text-sm font-bold text-[#34D399]">
-                {stats.gamesCompleted}
-              </p>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => navigate('shop')} className="btn-secondary px-4 py-2 text-xs">
+              <ShoppingBag className="h-3.5 w-3.5" /> Customize in Shop
+            </button>
+            <button type="button" onClick={() => navigate('achievements')} className="btn-secondary px-4 py-2 text-xs">
+              <Award className="h-3.5 w-3.5" /> View Badges
+            </button>
           </div>
+        </div>
+
+        {/* XP Level progress bar */}
+        <div className="mt-5 rounded-2xl bg-[#0B1020]/60 p-4">
+          <div className="mb-1.5 flex items-center justify-between text-xs">
+            <span className="font-semibold text-[#C4B5FD]">
+              Level {levelInfo.level} → Level {levelInfo.level + 1}
+            </span>
+            <span className="font-mono font-bold text-white tabular-nums">
+              {formatNumber(levelInfo.currentLevelXp)} / {formatNumber(levelInfo.nextLevelXp)} XP ({levelInfo.progressPct}%)
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800/90">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#7C5CFC] via-[#39D5C8] to-[#34D399] transition-all duration-500"
+              style={{ width: `${levelInfo.progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Stats summary grid */}
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="rounded-xl bg-[#0B1020]/60 p-3 text-center">
+            <p className="text-[10px] uppercase text-[#94A3B8]">Puzzles Won</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-[#34D399] tabular-nums">
+              {formatNumber(stats.gamesCompleted)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#0B1020]/60 p-3 text-center">
+            <p className="text-[10px] uppercase text-[#94A3B8]">Words Found</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-[#39D5C8] tabular-nums">
+              {formatNumber(stats.totalWordsFound)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#0B1020]/60 p-3 text-center">
+            <p className="text-[10px] uppercase text-[#94A3B8]">Badges</p>
+            <p className="mt-1 font-display text-lg font-extrabold text-[#FFD166] tabular-nums">
+              {unlockedCount}/{achievements.length}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#0B1020]/60 p-3 text-center">
+            <p className="text-[10px] uppercase text-[#94A3B8]">Best Streak</p>
+            <p className="mt-1 inline-flex items-center gap-1 font-display text-lg font-extrabold text-[#F97316] tabular-nums">
+              <Flame className="h-4 w-4" />
+              {gamification.bestDailyStreak}d
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#0B1020]/60 p-3 text-center">
+            <p className="text-[10px] uppercase text-[#94A3B8]">Coins</p>
+            <p className="mt-1 inline-flex items-center gap-1 font-display text-lg font-extrabold text-[#FFD166] tabular-nums">
+              <Coins className="h-4 w-4" />
+              {formatNumber(gamification.coins)}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[#0B1020]/60 p-3 text-center">
+            <p className="text-[10px] uppercase text-[#94A3B8]">Miles</p>
+            <p className="mt-1 inline-flex items-center gap-1 font-mono text-sm font-extrabold text-[#39D5C8] tabular-nums">
+              <Navigation className="h-3.5 w-3.5" />
+              {formatNumber(gamification.totalMiles)}
+            </p>
+          </div>
+        </div>
+
+        {/* Miles summary */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-400/12 bg-[#0B1020]/45 px-4 py-2.5 text-xs text-[#94A3B8]">
+          <span>
+            Best Time:{' '}
+            <strong className="font-mono text-white">
+              {stats.bestTimeSeconds !== null ? formatTime(stats.bestTimeSeconds) : '--:--'}
+            </strong>
+          </span>
+          {milesInfo.nextMilestone ? (
+            <span>
+              Next Milestone: <strong className="text-[#FFD166]">{milesInfo.nextMilestone.label}</strong> ({milesInfo.nextMilestone.title})
+            </span>
+          ) : (
+            <span className="font-bold text-[#FFD166]">1,000,000 Miles Legend!</span>
+          )}
         </div>
 
         {/* Name form */}
@@ -117,7 +231,6 @@ export default function ProfilePage() {
       {/* Preferences */}
       <div className="card-surface mt-6 rounded-3xl p-6">
         <h2 className="font-display text-lg font-bold text-white">Game Preferences</h2>
-
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="pref-difficulty" className="block text-xs font-semibold text-[#94A3B8]">
@@ -131,12 +244,11 @@ export default function ProfilePage() {
             >
               {DIFFICULTY_LIST.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.name} ({d.gridSize}×{d.gridSize})
+                  {d.name} ({d.minWordCount}–{d.maxWordCount} words)
                 </option>
               ))}
             </select>
           </div>
-
           <div>
             <label htmlFor="pref-category" className="block text-xs font-semibold text-[#94A3B8]">
               Default Category
@@ -209,28 +321,13 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Achievements */}
-      <section className="mt-8">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-white">All Achievements</h2>
-          <span className="text-xs font-semibold text-[#94A3B8]">
-            {achievements.filter((a) => a.unlocked).length} / {achievements.length} unlocked
-          </span>
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {achievements.map((ach) => (
-            <AchievementBadge key={ach.id} achievement={ach} />
-          ))}
-        </div>
-      </section>
-
       {/* Danger zone */}
       <div className="mt-8 rounded-2xl border border-[#FB7185]/25 bg-[#FB7185]/5 p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h3 className="text-sm font-bold text-white">Reset Local Progress</h3>
             <p className="mt-0.5 text-xs text-[#94A3B8]">
-              Clear all saved statistics, game history, and preferences from LocalStorage.
+              Clear saved statistics, coins, XP, badges, and history from LocalStorage.
             </p>
           </div>
           {!confirmReset ? (
@@ -239,8 +336,7 @@ export default function ProfilePage() {
               onClick={() => setConfirmReset(true)}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#FB7185]/40 bg-[#FB7185]/15 px-4 py-2 text-xs font-semibold text-[#FDA4AF] hover:bg-[#FB7185]/25"
             >
-              <Trash2 className="h-4 w-4" />
-              Reset Data
+              <Trash2 className="h-4 w-4" /> Reset Data
             </button>
           ) : (
             <div className="flex items-center gap-2">

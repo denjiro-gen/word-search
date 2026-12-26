@@ -40,8 +40,8 @@ test.describe('2-Player Cooperative Mode', () => {
 
       // Player 1 starts the shared game
       await page1.getByTestId('coop-start-btn').click();
-      await expect(page1.getByTestId('coop-progress')).toContainText('0/5');
-      await expect(page2.getByTestId('coop-progress')).toContainText('0/5');
+      await expect(page1.getByTestId('coop-progress')).toContainText('0/12');
+      await expect(page2.getByTestId('coop-progress')).toContainText('0/12');
 
       // Player 2 sends a chat message -> arrives on Player 1
       await page2.getByTestId('coop-chat-input').fill('Let us find them all!');

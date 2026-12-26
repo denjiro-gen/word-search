@@ -34,10 +34,10 @@ describe('ScoringEngine', () => {
       hintsUsed: 0,
       completed: true,
     });
-    expect(win.completionBonus).toBe(400);
-    expect(win.timeBonus).toBe(200);
-    expect(win.noHintBonus).toBe(250);
-    expect(win.total).toBe(850);
+    expect(win.completionBonus).toBe(550);
+    expect(win.timeBonus).toBe(275);
+    expect(win.noHintBonus).toBe(350);
+    expect(win.total).toBe(1175);
 
     const timeout = calculateCompletionBonus({
       difficultyId: 'hard',

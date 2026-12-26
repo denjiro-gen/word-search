@@ -13,7 +13,7 @@ const GameCell = React.memo(function GameCell({
   onPointerDown,
   onKeyDown,
 }) {
-  // Responsive font scaling tuned for 8×8 up to 15×15 grids
+  // Responsive font scaling tuned for 8×8 up to massive 24×24 grids
   const fontClass =
     gridSize <= 8
       ? 'text-lg sm:text-2xl'
@@ -21,7 +21,11 @@ const GameCell = React.memo(function GameCell({
       ? 'text-base sm:text-xl'
       : gridSize <= 12
       ? 'text-sm sm:text-lg'
-      : 'text-[11px] sm:text-sm md:text-base';
+      : gridSize <= 15
+      ? 'text-[11px] sm:text-sm md:text-base'
+      : gridSize <= 19
+      ? 'text-[10px] sm:text-xs md:text-sm'
+      : 'text-[9px] sm:text-[11px] md:text-xs';
 
   const classes = ['game-cell', fontClass];
   if (isSelecting) classes.push('game-cell--selecting');

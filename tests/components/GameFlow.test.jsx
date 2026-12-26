@@ -28,8 +28,10 @@ describe('WordHunt 3D Full Game Flow', () => {
     const state = useGameStore.getState();
     expect(state.puzzle).not.toBeNull();
     expect(state.puzzle.difficulty).toBe('easy');
-    expect(state.puzzle.words.length).toBe(5);
+    expect(state.puzzle.words.length).toBeGreaterThanOrEqual(10);
+    expect(state.puzzle.words.length).toBeLessThanOrEqual(15);
     expect(state.status).toBe('playing');
+    const totalWords = state.puzzle.words.length;
 
     const initialTime = state.timeRemaining;
 
@@ -107,9 +109,12 @@ describe('WordHunt 3D Full Game Flow', () => {
     const saved = loadPersistedState();
     expect(saved).not.toBeNull();
     expect(saved.stats.gamesCompleted).toBe(1);
-    expect(saved.stats.totalWordsFound).toBe(5);
+    expect(saved.stats.totalWordsFound).toBe(totalWords);
     expect(saved.history.length).toBe(1);
     expect(saved.history[0].completed).toBe(true);
+    expect(saved.gamification.xp).toBeGreaterThan(0);
+    expect(saved.gamification.coins).toBeGreaterThan(0);
+    expect(saved.gamification.totalMiles).toBeGreaterThan(0);
   });
 
   it('supports click-to-select interaction directly on the rendered grid', () => {

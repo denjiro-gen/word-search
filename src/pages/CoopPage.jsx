@@ -43,6 +43,11 @@ export default function CoopPage() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [partnerSelection, setPartnerSelection] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const roomRef = useRef(null);
+  const completedLoggedRef = useRef(null);
+  const recordCoopWordFound = useGameStore((s) => s.recordCoopWordFound);
+  const recordCoopChatSent = useGameStore((s) => s.recordCoopChatSent);
+  const recordCoopGameCompleted = useGameStore((s) => s.recordCoopGameCompleted);
 
   const showFeedback = useCallback((next) => {
     setFeedback({ id: Date.now() + Math.random(), ...next });
@@ -126,13 +131,30 @@ export default function CoopPage() {
       setRoom((prev) => {
         if (!prev) return prev;
         const already = prev.foundWords.some((fw) => fw.id === foundWord.id);
-        return {
+        const updated = {
           ...prev,
           foundWords: already ? prev.foundWords : [...prev.foundWords, foundWord],
           activeHint,
           status,
           players: players || prev.players,
         };
+        roomRef.current = updated;
+        if (!already) {
+          recordCoopWordFound();
+        }
+        if (status === 'completed' && updated.puzzle) {
+          const completionKey = `${updated.code}-${updated.puzzle.id}`;
+          if (completedLoggedRef.current !== completionKey) {
+            completedLoggedRef.current = completionKey;
+            recordCoopGameCompleted({
+              roomCode: updated.code,
+              difficulty: updated.difficulty,
+              totalWords: updated.puzzle.words.length,
+              hintsUsed: updated.hintsUsed || 0,
+            });
+          }
+        }
+        return updated;
       });
 
       if (status === 'completed') {
@@ -286,6 +308,7 @@ export default function CoopPage() {
 
   const handleSendChat = (text) => {
     emitWithAck(socketRef.current, 'chat:send', { text });
+    recordCoopChatSent();
   };
 
   const handleLeave = async () => {

@@ -18,10 +18,17 @@ import {
   Utensils,
   Cpu,
   CheckCircle2,
+  Coins,
+  Compass,
+  Crown,
+  Music,
+  Navigation,
+  Waves,
 } from 'lucide-react';
 import { CATEGORIES, RANDOM_CATEGORY, getCategoryById } from '../data/categories.js';
-import { DIFFICULTY_LIST, getDifficultyConfig } from '../data/difficulties.js';
+import { DIFFICULTY_LIST, clampWordCount, getDifficultyConfig } from '../data/difficulties.js';
 import { useGameStore } from '../store/gameStore.js';
+import { computeLevelFromXp } from '../engine/gamificationEngine.js';
 import { formatNumber, formatRelativeDate, formatTime } from '../utils/helpers.js';
 
 const DashboardThreeAccent = lazy(() => import('../components/DashboardThreeAccent.jsx'));
@@ -38,6 +45,10 @@ const CATEGORY_ICONS = {
   Code2,
   Sparkles,
   Shuffle,
+  Waves,
+  Music,
+  Crown,
+  Compass,
 };
 
 export default function Dashboard() {
@@ -46,6 +57,8 @@ export default function Dashboard() {
   const history = useGameStore((s) => s.history);
   const selectedDifficulty = useGameStore((s) => s.selectedDifficulty);
   const selectedCategory = useGameStore((s) => s.selectedCategory);
+  const selectedWordCount = useGameStore((s) => s.selectedWordCount);
+  const gamification = useGameStore((s) => s.gamification);
   const setSelectionOptions = useGameStore((s) => s.setSelectionOptions);
   const startNewGame = useGameStore((s) => s.startNewGame);
   const navigate = useGameStore((s) => s.navigate);
@@ -53,6 +66,8 @@ export default function Dashboard() {
   const allCategories = [...CATEGORIES, RANDOM_CATEGORY];
   const activeDiff = getDifficultyConfig(selectedDifficulty);
   const activeCat = getCategoryById(selectedCategory);
+  const safeWordCount = clampWordCount(selectedDifficulty, selectedWordCount);
+  const levelInfo = computeLevelFromXp(gamification.xp);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -74,13 +89,17 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() =>
-                startNewGame({ difficulty: selectedDifficulty, category: selectedCategory })
+                startNewGame({
+                  difficulty: selectedDifficulty,
+                  category: selectedCategory,
+                  wordCount: safeWordCount,
+                })
               }
               className="btn-primary px-6 py-3 text-sm"
               data-testid="dashboard-play-btn"
             >
               <Gamepad2 className="h-4 w-4" />
-              Play {activeDiff.name} · {activeCat.name}
+              Play {activeDiff.name} ({safeWordCount}w) · {activeCat.name}
             </button>
             <button
               type="button"
@@ -118,52 +137,56 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Key metrics */}
+      {/* Key metrics + Progression strip */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
         <div className="card-surface rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-medium">Total Games</span>
-            <Gamepad2 className="h-4 w-4 text-[#7C5CFC]" />
+            <span className="text-xs font-medium">Level {levelInfo.level}</span>
+            <Sparkles className="h-4 w-4 text-[#7C5CFC]" />
           </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums">
-            {formatNumber(stats.gamesPlayed)}
-          </p>
+          <p className="mt-1 truncate text-sm font-bold text-white">{levelInfo.title}</p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#0B1020]/80">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#7C5CFC] to-[#39D5C8]"
+              style={{ width: `${levelInfo.progressPct}%` }}
+            />
+          </div>
         </div>
 
         <div className="card-surface rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-medium">Words Found</span>
-            <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
-          </div>
-          <p className="mt-2 font-display text-2xl font-extrabold text-[#39D5C8] tabular-nums">
-            {formatNumber(stats.totalWordsFound)}
-          </p>
-        </div>
-
-        <div className="card-surface rounded-2xl p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-medium">Best Score</span>
-            <Trophy className="h-4 w-4 text-[#FFD166]" />
+            <span className="text-xs font-medium">Coins</span>
+            <Coins className="h-4 w-4 text-[#FFD166]" />
           </div>
           <p className="mt-2 font-display text-2xl font-extrabold text-[#FFD166] tabular-nums">
-            {formatNumber(stats.bestScore)}
+            {formatNumber(gamification.coins)}
           </p>
         </div>
 
         <div className="card-surface rounded-2xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-medium">Current Streak</span>
+            <span className="text-xs font-medium">Miles</span>
+            <Navigation className="h-4 w-4 text-[#39D5C8]" />
+          </div>
+          <p className="mt-2 font-display text-xl font-extrabold text-[#39D5C8] tabular-nums sm:text-2xl">
+            {formatNumber(gamification.totalMiles)}
+          </p>
+        </div>
+
+        <div className="card-surface rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between text-[#94A3B8]">
+            <span className="text-xs font-medium">Daily Streak</span>
             <Flame className="h-4 w-4 text-[#F97316]" />
           </div>
           <p className="mt-2 font-display text-2xl font-extrabold text-white tabular-nums">
-            {formatNumber(stats.currentStreak)}
+            {gamification.dailyStreak} <span className="text-xs font-medium text-[#94A3B8]">days</span>
           </p>
         </div>
       </div>
 
       {/* Difficulty selector */}
       <section className="mt-8">
-        <h2 className="font-display text-lg font-bold text-white">1. Choose Difficulty</h2>
+        <h2 className="font-display text-lg font-bold text-white">1. Choose Difficulty &amp; Word Count</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DIFFICULTY_LIST.map((diff) => {
             const active = selectedDifficulty === diff.id;
@@ -190,15 +213,42 @@ export default function Dashboard() {
                       color: diff.color,
                     }}
                   >
-                    {diff.gridSize}×{diff.gridSize}
+                    {diff.minWordCount}–{diff.maxWordCount}w
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[#94A3B8]">
-                  {diff.wordCount} words · {diff.timeLimitSeconds / 60}m · {diff.maxHints} hints
+                  Auto-sized grid · {diff.maxHints} hints · {diff.milesMultiplier}× miles
                 </p>
               </button>
             );
           })}
+        </div>
+
+        {/* Configurable word count slider */}
+        <div className="card-surface mt-4 flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-bold text-white">
+              Target Word Count:{' '}
+              <span className="font-mono text-[#39D5C8]">{safeWordCount} words</span>
+            </p>
+            <p className="text-xs text-[#94A3B8]">
+              Grid size &amp; XP/coin rewards automatically scale for {activeDiff.name} ({activeDiff.minWordCount}–{activeDiff.maxWordCount} words).
+            </p>
+          </div>
+          <div className="flex w-full items-center gap-3 sm:max-w-xs">
+            <span className="font-mono text-xs text-[#94A3B8]">{activeDiff.minWordCount}</span>
+            <input
+              type="range"
+              aria-label="Target word count"
+              data-testid="word-count-slider"
+              min={activeDiff.minWordCount}
+              max={activeDiff.maxWordCount}
+              value={safeWordCount}
+              onChange={(e) => setSelectionOptions({ wordCount: Number(e.target.value) })}
+              className="h-2 flex-1 cursor-pointer accent-[#7C5CFC]"
+            />
+            <span className="font-mono text-xs text-[#94A3B8]">{activeDiff.maxWordCount}</span>
+          </div>
         </div>
       </section>
 

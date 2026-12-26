@@ -1,15 +1,20 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
+import RewardToastQueue from './components/RewardToastQueue.jsx';
 import { useGameStore } from './store/gameStore.js';
 import LandingPage from './pages/LandingPage.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import GamePage from './pages/GamePage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import { parseVersusInviteParams } from './engine/versusEngine.js';
+import { getShopItemById } from './data/gamification.js';
 
 const StatisticsPage = lazy(() => import('./pages/StatisticsPage.jsx'));
 const CoopPage = lazy(() => import('./pages/CoopPage.jsx'));
 const VersusPage = lazy(() => import('./pages/VersusPage.jsx'));
+const ChallengesPage = lazy(() => import('./pages/ChallengesPage.jsx'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage.jsx'));
+const ShopPage = lazy(() => import('./pages/ShopPage.jsx'));
 
 function PageLoader() {
   return (
@@ -25,6 +30,8 @@ function PageLoader() {
 export default function App() {
   const activePage = useGameStore((s) => s.activePage);
   const navigate = useGameStore((s) => s.navigate);
+  const equippedBackground = useGameStore((s) => s.gamification.equippedBackground);
+  const equippedTheme = useGameStore((s) => s.gamification.equippedTheme);
   const [inviteCode, setInviteCode] = useState('');
 
   // Support direct 1v1 invitation links (?mode=versus&code=XXXXXX)
@@ -36,8 +43,12 @@ export default function App() {
     }
   }, [navigate]);
 
+  // Apply equipped Reward Shop background live
+  const bgItem = getShopItemById(equippedBackground);
+  const appStyle = bgItem?.css ? { background: bgItem.css } : undefined;
+
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col transition-colors duration-300" style={appStyle} data-theme={equippedTheme}>
       <Navbar />
       <main className="flex-1">
         {activePage === 'landing' && <LandingPage />}
@@ -53,6 +64,21 @@ export default function App() {
             <VersusPage initialInviteCode={inviteCode} />
           </Suspense>
         )}
+        {activePage === 'challenges' && (
+          <Suspense fallback={<PageLoader />}>
+            <ChallengesPage />
+          </Suspense>
+        )}
+        {activePage === 'achievements' && (
+          <Suspense fallback={<PageLoader />}>
+            <AchievementsPage />
+          </Suspense>
+        )}
+        {activePage === 'shop' && (
+          <Suspense fallback={<PageLoader />}>
+            <ShopPage />
+          </Suspense>
+        )}
         {activePage === 'stats' && (
           <Suspense fallback={<PageLoader />}>
             <StatisticsPage />
@@ -60,6 +86,7 @@ export default function App() {
         )}
         {activePage === 'profile' && <ProfilePage />}
       </main>
+      <RewardToastQueue />
     </div>
   );
 }

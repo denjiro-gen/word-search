@@ -242,8 +242,9 @@ export default function GameGrid({
 
   // SVG coordinate helper (0..100 normalized viewBox)
   const cellCenterPct = (index) => ((index + 0.5) / gridSize) * 100;
-  const lineWidthPct = Math.max(3.2, (100 / gridSize) * 0.68);
-  const gapPx = gridSize <= 8 ? 5 : gridSize <= 10 ? 4 : gridSize <= 12 ? 3 : 2;
+  const lineWidthPct = Math.max(2.2, (100 / gridSize) * 0.68);
+  const gapPx = gridSize <= 8 ? 5 : gridSize <= 12 ? 3 : gridSize <= 17 ? 2 : 1;
+  const minBoardPx = gridSize >= 20 ? 520 : gridSize >= 16 ? 420 : 0;
 
   return (
     <div className="w-full">
@@ -282,9 +283,11 @@ export default function GameGrid({
         )}
       </div>
 
-      {/* Square board container */}
+      {/* Square board container (smoothly scrollable only on very small phones for 16+ grids) */}
+      <div className="w-full overflow-x-auto pb-1">
       <div
         className={`word-grid-shell ${errorFlash ? 'game-grid-wrap--error' : ''}`}
+        style={minBoardPx ? { minWidth: `min(100%, ${minBoardPx}px)` } : undefined}
         role="application"
         aria-label={`Word search grid, ${gridSize} by ${gridSize}`}
       >
@@ -372,6 +375,7 @@ export default function GameGrid({
             })
           )}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -14,6 +14,8 @@ export default function GameHeader({
   score,
   wordStreak,
   hintsRemaining,
+  foundCount = 0,
+  totalWords = 0,
   status,
   onHint,
   onPauseToggle,
@@ -41,6 +43,14 @@ export default function GameHeader({
           <span className="inline-flex items-center rounded-lg border border-slate-400/15 bg-[#0B1020]/55 px-2.5 py-1 text-xs font-semibold text-slate-200">
             {catCfg.name}
           </span>
+          {totalWords > 0 && (
+            <span
+              className="inline-flex items-center gap-1 rounded-lg border border-[#39D5C8]/30 bg-[#39D5C8]/12 px-2.5 py-1 font-mono text-xs font-bold text-[#99F6E4] tabular-nums"
+              data-testid="game-word-counter"
+            >
+              {foundCount}/{totalWords} · {Math.max(0, totalWords - foundCount)} left
+            </span>
+          )}
         </div>
 
         {/* Timer & Score */}

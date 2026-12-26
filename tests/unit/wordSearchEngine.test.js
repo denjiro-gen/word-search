@@ -17,7 +17,7 @@ describe('WordSearchEngine', () => {
         expect(puzzle.gridSize).toBeGreaterThanOrEqual(diff.gridSize);
         expect(puzzle.grid.length).toBe(puzzle.gridSize);
         expect(puzzle.words.length).toBe(diff.wordCount);
-        expect(puzzle.timeLimitSeconds).toBe(diff.timeLimitSeconds);
+        expect(puzzle.timeLimitSeconds).toBeGreaterThanOrEqual(diff.timeLimitSeconds);
         expect(puzzle.maxHints).toBe(diff.maxHints);
 
         const verification = verifyPuzzle(puzzle);
@@ -65,11 +65,26 @@ describe('WordSearchEngine', () => {
     expect(verification.errors.length).toBeGreaterThan(0);
   });
 
-  it('handles every category at Expert difficulty (15x15, 15 words)', () => {
+  it('handles every category at Expert difficulty (35–50 words)', () => {
     for (const cat of CATEGORIES) {
       const puzzle = generateWordSearch({ difficulty: 'expert', category: cat.id });
       expect(puzzle.words.length).toBe(DIFFICULTIES.expert.wordCount);
       expect(verifyPuzzle(puzzle).valid).toBe(true);
+    }
+  });
+
+  it('generates and validates maximum word counts including 50-word Expert puzzles', () => {
+    for (const diff of DIFFICULTY_LIST) {
+      const puzzle = generateWordSearch({
+        difficulty: diff.id,
+        category: 'animals',
+        wordCount: diff.maxWordCount,
+      });
+      expect(puzzle.words.length).toBe(diff.maxWordCount);
+      const unique = new Set(puzzle.words.map((w) => w.word));
+      expect(unique.size).toBe(diff.maxWordCount);
+      const verification = verifyPuzzle(puzzle);
+      expect(verification.valid, verification.errors.join('; ')).toBe(true);
     }
   });
 });

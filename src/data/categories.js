@@ -72,6 +72,34 @@ export const CATEGORIES = [
     description: 'History, arts, culture, and everyday wisdom.',
     color: '#FB7185',
   },
+  {
+    id: 'ocean',
+    name: 'Ocean & Marine',
+    icon: 'Waves',
+    description: 'Coral reefs, deep trenches, tides, and marine life.',
+    color: '#38BDF8',
+  },
+  {
+    id: 'music',
+    name: 'Music & Arts',
+    icon: 'Music',
+    description: 'Instruments, rhythms, genres, and performance.',
+    color: '#E879F9',
+  },
+  {
+    id: 'mythology',
+    name: 'Mythology',
+    icon: 'Crown',
+    description: 'Legends, dragons, heroes, and ancient epics.',
+    color: '#FBBF24',
+  },
+  {
+    id: 'travel',
+    name: 'Travel & Adventure',
+    icon: 'Compass',
+    description: 'Landmarks, expeditions, maps, and destinations.',
+    color: '#22D3EE',
+  },
 ];
 
 export const RANDOM_CATEGORY = {

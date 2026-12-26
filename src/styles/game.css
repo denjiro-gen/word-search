@@ -156,3 +156,36 @@
   border-color: rgba(255, 209, 102, 0.55);
   background: rgba(255, 209, 102, 0.1);
 }
+
+/* Equipped Reward Shop board themes */
+[data-theme='theme-emerald'] .word-grid-shell {
+  background: linear-gradient(155deg, rgba(12, 42, 36, 0.96), rgba(7, 25, 21, 0.98));
+  border-color: rgba(52, 211, 153, 0.35);
+}
+[data-theme='theme-emerald'] .game-cell {
+  background: rgba(16, 56, 48, 0.55);
+}
+
+[data-theme='theme-amber'] .word-grid-shell {
+  background: linear-gradient(155deg, rgba(42, 31, 14, 0.96), rgba(24, 18, 10, 0.98));
+  border-color: rgba(255, 209, 102, 0.35);
+}
+[data-theme='theme-amber'] .game-cell {
+  background: rgba(56, 41, 19, 0.55);
+}
+
+[data-theme='theme-cyber'] .word-grid-shell {
+  background: linear-gradient(155deg, rgba(18, 22, 48, 0.96), rgba(9, 11, 26, 0.98));
+  border-color: rgba(34, 211, 238, 0.42);
+}
+[data-theme='theme-cyber'] .game-cell {
+  background: rgba(28, 34, 72, 0.55);
+}
+
+[data-theme='theme-crimson'] .word-grid-shell {
+  background: linear-gradient(155deg, rgba(42, 18, 32, 0.96), rgba(26, 12, 22, 0.98));
+  border-color: rgba(251, 113, 133, 0.38);
+}
+[data-theme='theme-crimson'] .game-cell {
+  background: rgba(58, 24, 44, 0.55);
+}

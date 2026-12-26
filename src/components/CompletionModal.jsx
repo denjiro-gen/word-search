@@ -78,6 +78,27 @@ export default function CompletionModal({ summary, reducedMotion, onPlayAgain, o
             </div>
           </div>
 
+          {/* Rewards earned (XP, Coins, Miles) */}
+          {summary.rewardsEarned && (summary.rewardsEarned.xp > 0 || summary.rewardsEarned.coins > 0 || summary.rewardsEarned.miles > 0) && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {summary.rewardsEarned.xp > 0 && (
+                <span className="rounded-xl border border-[#7C5CFC]/40 bg-[#7C5CFC]/15 px-3 py-1.5 text-xs font-bold text-[#DDD6FE]">
+                  +{formatNumber(summary.rewardsEarned.xp)} XP
+                </span>
+              )}
+              {summary.rewardsEarned.coins > 0 && (
+                <span className="rounded-xl border border-[#FFD166]/40 bg-[#FFD166]/15 px-3 py-1.5 text-xs font-bold text-[#FDE68A]">
+                  +{formatNumber(summary.rewardsEarned.coins)} Coins
+                </span>
+              )}
+              {summary.rewardsEarned.miles > 0 && (
+                <span className="rounded-xl border border-[#39D5C8]/40 bg-[#39D5C8]/15 px-3 py-1.5 text-xs font-bold text-[#99F6E4]">
+                  +{formatNumber(summary.rewardsEarned.miles)} Miles
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Bonus breakdown */}
           <div className="mt-4 rounded-2xl border border-slate-400/12 bg-[#0B1020]/55 p-3.5 text-left text-xs">
             <div className="flex items-center justify-between text-[#94A3B8]">
